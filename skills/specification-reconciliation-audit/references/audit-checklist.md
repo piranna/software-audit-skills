@@ -23,7 +23,16 @@ Mark an item `N/A` only with a short explanation.
 - [ ] Identify accepted decision records.
 - [ ] Identify traceability material.
 - [ ] Identify open-question records.
-- [ ] Identify historical/superseded behavior records.
+- [ ] Identify active normative documents and explicitly authoritative
+      requirements for this audit scope.
+- [ ] Identify historical records for superseded, obsolete, redundant, and
+      rejected requirements, whether kept together or in multiple archives.
+- [ ] Confirm every retired entry has an explicit retirement classification
+      and is outside active normative sources; separate archives by class are
+      optional when they improve retrieval, ownership, or scale.
+- [ ] Confirm archive entries preserve original identifiers, retirement
+      rationale, retiring authority/decision, and replacement references (or
+      explicitly record that a value is unknown or not applicable).
 - [ ] Establish the authority hierarchy.
 - [ ] Record unresolved authority conflicts instead of guessing.
 
@@ -192,6 +201,17 @@ For each family:
 - [ ] Dry-run claims match implementation.
 - [ ] Validation requirements match implementation.
 - [ ] State-field meanings match models and runtime use.
+- [ ] Applicable `AGENTS.md` instructions identify active authority and
+      explicitly exclude historical archives from default agent context and
+      ordinary active-specification audits.
+- [ ] Historical entries are retrieved selectively for a concrete question;
+      whole archives are not loaded by default when targeted retrieval suffices.
+- [ ] Retired requirements are not treated as active obligations.
+- [ ] Historical compatibility obligations that remain active have explicit
+      active authority and are still enforced in implementation, tests, and
+      operational documentation.
+- [ ] No active compatibility obligation is lost when its source requirement
+      is archived.
 
 ## 14. Finding quality
 

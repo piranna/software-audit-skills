@@ -1,89 +1,87 @@
-# Specification Reconciliation Audit
+# Software Audit Skills
 
-A reusable Agent Skill for performing read-only, evidence-driven reconciliation
-between normative specifications, implementation, tests, operational
-documentation, persisted state/contracts, and equivalent implementations of
-the same invariant.
+A collection of related, independently installable Agent Skills for read-only,
+evidence-driven software audits. Each skill has its own `SKILL.md` and
+references, and can be installed alone or alongside the other skill. They share
+no runtime framework or added dependencies.
 
-The skill identifies semantic disagreement without silently inventing policy or
-mutating the audited project.
+## Skills
 
-## Skill
+### `specification-reconciliation-audit`
 
-`specification-reconciliation-audit`
+Reconciles normative authority with implementation, tests, operational
+documentation, persisted state, and historical compatibility. It checks for
+explicit active authority, classified and traceable historical retirement
+records, selective historical retrieval, and continued enforcement of active
+compatibility obligations. A project may use one archive for multiple
+retirement classes or several archives where that improves retrieval or
+ownership. The audit is read-only and does not change normative authority.
+
+### `accidental-complexity-audit`
+
+Identifies avoidable complexity across specifications, architecture, state,
+operations, tests, agent context, governance, historical compatibility,
+development branches/worktrees, and runtime costs. It distinguishes essential
+from accidental complexity even when all layers agree, requires reproducible
+baselines and evidence-backed simplification recommendations, and separates
+behavior-preserving changes from changes requiring explicit normative approval.
 
 ## Installation
 
-The canonical source is this GitHub repository.
+The canonical repository is `piranna/software-audit-skills`.
 
-### skills CLI
-
-Install globally for supported agents:
-
-```bash
-npx skills add piranna/specification-reconciliation-audit \
-  --skill specification-reconciliation-audit \
-  --global
-```
-
-The CLI can select the target agents interactively. Agent-specific targets can
-also be supplied explicitly.
-
-### GitHub CLI
-
-For Codex:
+Install for Codex at user scope with GitHub CLI `gh skill` (v2.90.0 or later).
+Change or omit the agent/scope flags for another supported target.
 
 ```bash
-gh skill install piranna/specification-reconciliation-audit \
-  specification-reconciliation-audit \
-  --agent codex \
-  --scope user
+REPOSITORY=piranna/software-audit-skills
+
+# Install either skill individually
+gh skill install "$REPOSITORY" specification-reconciliation-audit \
+  --agent codex --scope user
+gh skill install "$REPOSITORY" accidental-complexity-audit \
+  --agent codex --scope user
+
+# Install both together
+gh skill install "$REPOSITORY" --all --agent codex --scope user
 ```
 
-Use `gh skill preview` before installing third-party skills.
+Installer flags and supported agent targets are documented by
+[`gh skill install`](https://cli.github.com/manual/gh_skill_install).
 
 ## Usage
 
-Ask the agent explicitly to use `specification-reconciliation-audit` and specify
-whether a full or differential reconciliation audit is required.
+Request either skill by name and describe the scope. For example:
 
-Example:
+> Use `specification-reconciliation-audit` for a full, read-only audit of the
+> active requirements and their implementation.
 
-> Use the specification-reconciliation-audit skill to perform a full,
-> read-only reconciliation audit of this repository against its normative
-> specification.
+> Use `accidental-complexity-audit` to assess the design and operating costs of
+> this service, with a reproducible baseline and behavior-preserving proposals.
 
-The audit itself is read-only. Remediation is a separate activity.
+Either skill can be used without loading the other. When both are requested,
+each follows its own audit method; reuse matching collected evidence and
+produce one consolidated report with separate finding sections. Neither audit
+performs remediation or changes normative authority.
 
-## Structure
+## Repository structure
 
-- `skills/specification-reconciliation-audit/SKILL.md` — core audit methodology.
-- `skills/specification-reconciliation-audit/references/audit-checklist.md` —
-  detailed coverage checklist.
-- `skills/specification-reconciliation-audit/references/finding-and-reporting.md`
-  — finding taxonomy, severity and report format.
-- `scripts/validate` — local structural and Agent Skills validation.
+- `skills/specification-reconciliation-audit/` — reconciliation skill and its
+  audit checklist and finding/reporting references.
+- `skills/accidental-complexity-audit/` — complexity skill and its own checklist
+  and finding/reporting references.
+- `scripts/validate` — structural, frontmatter, reference, and Agent Skills
+  validation for both skills.
 
 ## Development
 
-Changes to the methodology should preserve the distinction between:
+Preserve the read-only boundary, independent installability, and MIT license.
+Keep skill names aligned with their directory names. Changes to requirements
+must preserve the distinction between active authority, evidence, inference,
+recommendations, and open policy questions.
 
-- normative authority;
-- observed evidence;
-- inference;
-- recommendations;
-- unresolved policy questions;
-- severity;
-- current-path blocking impact.
-
-The audit also follows a validation budget: focused validation during
-investigation, normal final validation at the completion boundary, and no
-repeated complete-suite runs without a concrete reason.
-
-Run:
+Run the validation script before committing or publishing:
 
 ```bash
 ./scripts/validate
 ```
-
-before committing a release.

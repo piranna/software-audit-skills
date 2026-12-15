@@ -1,104 +1,124 @@
 #!/bin/sh
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-skill="$root/skills/specification-reconciliation-audit"
 failed=0
 
-echo "===== STRUCTURE ====="
+echo "===== REQUIRED SKILLS AND STRUCTURE ====="
 
-for path in \
-  "$skill/SKILL.md" \
-  "$skill/references/audit-checklist.md" \
-  "$skill/references/finding-and-reporting.md"
+for name in specification-reconciliation-audit accidental-complexity-audit
 do
-  if [ -f "$path" ]; then
-    echo "OK: ${path#$root/}"
-  else
-    echo "MISSING: ${path#$root/}"
-    failed=1
-  fi
+  skill="$root/skills/$name"
+  for path in \
+    "$skill/SKILL.md" \
+    "$skill/references/audit-checklist.md" \
+    "$skill/references/finding-and-reporting.md"
+  do
+    if [ -f "$path" ]; then
+      echo "OK: ${path#$root/}"
+    else
+      echo "MISSING: ${path#$root/}"
+      failed=1
+    fi
+  done
 done
 
 echo
-echo "===== FRONTMATTER ====="
+echo "===== FRONTMATTER AND REFERENCES ====="
 
-python3 - "$skill/SKILL.md" <<'PY'
+python3 - "$root/skills" <<'PY'
 from pathlib import Path
+import re
 import sys
 
-path = Path(sys.argv[1])
-text = path.read_text()
-
+skills_root = Path(sys.argv[1])
+expected = {
+    "specification-reconciliation-audit",
+    "accidental-complexity-audit",
+}
 errors = []
+skill_dirs = sorted(path for path in skills_root.iterdir() if path.is_dir())
+found = {path.name for path in skill_dirs}
 
-if not text.startswith("---\n"):
-    errors.append("SKILL.md does not start with YAML frontmatter")
+for missing in sorted(expected - found):
+    errors.append(f"missing expected skill directory: {missing}")
 
-parts = text.split("---", 2)
+for skill_dir in skill_dirs:
+    for markdown_file in skill_dir.rglob("*.md"):
+        for line_number, line in enumerate(
+            markdown_file.read_text(errors="replace").splitlines(), start=1
+        ):
+            if line.endswith((" ", "\t")):
+                errors.append(
+                    f"{skill_dir.name}: trailing whitespace at "
+                    f"{markdown_file.relative_to(skill_dir)}:{line_number}"
+                )
 
-if len(parts) < 3:
-    errors.append("SKILL.md frontmatter is not closed")
-else:
+    skill_file = skill_dir / "SKILL.md"
+    if not skill_file.is_file():
+        errors.append(f"{skill_dir.name}: missing SKILL.md")
+        continue
+
+    text = skill_file.read_text()
+    if not text.startswith("---\n"):
+        errors.append(f"{skill_dir.name}: SKILL.md does not start with YAML frontmatter")
+        continue
+
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        errors.append(f"{skill_dir.name}: frontmatter is not closed")
+        continue
+
     frontmatter = parts[1]
+    name_match = re.search(r"^name:\s*(\S+)\s*$", frontmatter, re.MULTILINE)
+    description_match = re.search(r"^description:\s*(.+)?$", frontmatter, re.MULTILINE)
+    if not name_match:
+        errors.append(f"{skill_dir.name}: missing skill name")
+    elif name_match.group(1) != skill_dir.name:
+        errors.append(
+            f"{skill_dir.name}: skill name {name_match.group(1)!r} does not match directory"
+        )
+    if not description_match or not (description_match.group(1) or "").strip():
+        errors.append(f"{skill_dir.name}: missing skill description")
 
-    if "name: specification-reconciliation-audit" not in frontmatter:
-        errors.append("missing or incorrect skill name")
+    refs = sorted(set(re.findall(r"`(references/[^`]+\.md)`", text)))
+    for ref in refs:
+        if (skill_dir / ref).is_file():
+            print(f"OK: {skill_dir.name}/{ref}")
+        else:
+            errors.append(f"{skill_dir.name}: missing reference {ref}")
 
-    if "description:" not in frontmatter:
-        errors.append("missing description")
+    for required in ("audit-checklist.md", "finding-and-reporting.md"):
+        if not (skill_dir / "references" / required).is_file():
+            errors.append(f"{skill_dir.name}: missing required reference {required}")
+
+generic_dir = skills_root / "accidental-complexity-audit"
+if generic_dir.is_dir():
+    forbidden = re.compile(r"mozilla|firefox|gecko", re.IGNORECASE)
+    for path in generic_dir.rglob("*"):
+        if path.is_file() and forbidden.search(path.read_text(errors="replace")):
+            errors.append(f"accidental-complexity-audit: Mozilla-specific content in {path}")
 
 if errors:
     for error in errors:
         print(f"ERROR: {error}")
     raise SystemExit(1)
 
-print("OK")
+print(f"OK: validated {len(skill_dirs)} skill packages")
 PY
-rc_frontmatter=$?
-echo "frontmatter rc=$rc_frontmatter"
+rc_skills=$?
+echo "skill validation rc=$rc_skills"
 
-if [ "$rc_frontmatter" -ne 0 ]; then
+if [ "$rc_skills" -ne 0 ]; then
   failed=1
 fi
 
 echo
-echo "===== REFERENCE LINKS ====="
-
-python3 - "$skill" <<'PY'
-from pathlib import Path
-import re
-import sys
-
-skill = Path(sys.argv[1])
-text = (skill / "SKILL.md").read_text()
-
-refs = sorted(set(re.findall(r'`(references/[^`]+\.md)`', text)))
-missing = []
-
-for ref in refs:
-    target = skill / ref
-    if target.is_file():
-        print(f"OK: {ref}")
-    else:
-        print(f"MISSING: {ref}")
-        missing.append(ref)
-
-if missing:
-    raise SystemExit(1)
-PY
-rc_refs=$?
-echo "references rc=$rc_refs"
-
-if [ "$rc_refs" -ne 0 ]; then
-  failed=1
-fi
-
-echo
-echo "===== SKILL SIZE ====="
-wc -l \
-  "$skill/SKILL.md" \
-  "$skill/references/audit-checklist.md" \
-  "$skill/references/finding-and-reporting.md"
+echo "===== SKILL CONTENT SIZE ====="
+for name in specification-reconciliation-audit accidental-complexity-audit
+do
+  echo "$name"
+  find "$root/skills/$name" -type f -name '*.md' -exec wc -l {} +
+done
 
 echo
 echo "===== WHITESPACE ====="
@@ -130,3 +150,4 @@ else
 fi
 
 echo "validation rc=$failed"
+exit "$failed"

@@ -4,7 +4,8 @@ license: MIT
 description: >
   Perform a read-only, evidence-driven reconciliation between normative
   specifications, implementation, tests, operational documentation, persisted
-  state/contracts, and equivalent implementations of the same invariant.
+  state/contracts, equivalent implementations of the same invariant, and
+  active normative authority versus retired historical requirements.
 ---
 
 # Specification Reconciliation Audit
@@ -77,9 +78,8 @@ Do not assume that:
 - historical behavior is still required;
 - newer code is automatically more authoritative.
 
-When two sources disagree, record the disagreement and identify which source
-has authority. If authority cannot be established, classify it as an open
-question.
+When two sources disagree, record the disagreement and identify which source has
+authority. If authority cannot be established, classify it as an open question.
 
 ### Read-only means read-only
 
@@ -269,8 +269,8 @@ For each invariant record:
 - observed disagreement;
 - confidence.
 
-This matrix is the main defense against auditing files independently and
-missing cross-cutting semantic drift.
+This matrix is the main defense against auditing files independently and missing
+cross-cutting semantic drift.
 
 ## Required semantic comparisons
 
@@ -465,3 +465,41 @@ The audit is complete when:
 - deferred debt is bounded and documented;
 - another engineer can reproduce the reasoning without relying on conversation
   history.
+
+### Active and retired normative material
+
+Establish explicit active normative authority before comparing requirements
+with implementation. Record which specification, accepted decisions, and
+requirement versions are authoritative for the audited scope. A document's
+recency, size, location, or presence in agent context does not establish
+authority.
+
+Distinguish active requirements from historical records of requirements that
+were superseded, obsolete, redundant, or rejected. A project may keep these
+classes in one historical normative archive or use multiple archives when
+separation materially improves retrieval, ownership, or scale. In either
+structure, clearly classify each retired entry and keep it outside active
+specifications. Archival entries must preserve the original requirement
+identifier, retirement rationale, retiring authority or decision reference,
+and replacement reference when one exists. Record explicitly when a field has
+no replacement or no known authority; do not invent either.
+
+Inspect applicable `AGENTS.md` instructions or their project equivalent. They
+must identify active normative sources and explicitly exclude historical
+archives from default agent context and ordinary active-specification audits.
+Historical requirements should be retrieved selectively when a concrete audit
+question needs their rationale, provenance, or replacement trail. Do not load
+entire archives by default when a targeted entry or search is sufficient.
+
+An obligation about compatibility with historical data or behavior can remain
+active even when the requirement that originally introduced it has been
+retired. Verify that such obligations have explicit active authority and
+continue to be enforced by applicable implementation, tests, and operational
+documentation. Archive the retired source requirement while retaining the
+live compatibility obligation in an active normative source.
+
+Report missing or ambiguous authority, mixed active/retired material, missing
+archive traceability, excessive historical context loading, and unverified
+historical compatibility as findings or open questions. The audit itself must
+not retire, relocate, rewrite, or delete requirements. Those changes belong to
+authorized remediation.
