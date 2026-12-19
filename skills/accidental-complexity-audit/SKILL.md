@@ -66,10 +66,8 @@ implementations that can safely be removed altogether. Consider operational
 risk, dependencies, and available evidence when ordering work. Investigate a
 demonstrated critical defect promptly regardless of this preferred order.
 
-For repeated test collection, inspect discovery and execution commands to
-identify redundant runs. For tests with equivalent assurances, compare their
-assertions, inputs, environments, failure modes, and required coverage.
-Retain independently valuable integration and regression evidence. After
+During steps 3–5, inspect the testing architecture and compare guarantees
+across layers. Eliminate superseded tests before migrating survivors. After
 assessing removal, compare remaining implementations and consider reuse only
 where it reduces the total work needed to understand and maintain the system.
 
@@ -136,6 +134,36 @@ assertions and conditions that demonstrate required behavior. Removing an
 unnecessary implementation and its exclusive tests can reduce coverage counts
 without losing active guarantees. Check explicit coverage requirements and map
 each active guarantee to surviving validation before recommending removal.
+
+### Cross-layer test redundancy
+
+Compare tests by the guarantees they provide across mocks, fixtures, fakes,
+and real components. Look for integration tests that repeat decision logic
+already exhaustively verified by deterministic unit tests. Verify the unit
+tests' actual assertions and cases before treating the repeated scenarios as
+redundant. Real boundaries can independently verify serialization, protocols,
+configuration, transactions, or other integration behavior.
+
+Prefer comprehensive inexpensive unit coverage and a minimal sufficient set
+of real-boundary integration tests. Consider shared contract tests parameterized
+by backend when they reduce duplication and verify substitutability. Running
+the same exhaustive matrix against simulated and real components does not by
+itself establish proportionally greater assurance. Measure maintenance effort
+and execution cost separately, including the cost of the surviving tests.
+
+### Legacy testing architecture
+
+Identify the project's established testing structure from its configuration,
+discovery commands, documentation, and current practice. Look for historical
+and replacement approaches in use together, including executable tests outside
+that structure regardless of their declared markers. Distinguish executable
+tests from shared helpers, fixtures, and configuration before classifying them.
+
+For each legacy test, determine whether to eliminate it, consolidate its
+guarantee, convert it to a cheaper testing layer, or migrate it. Assess removal
+of superseded tests first. Migrate only surviving tests whose guarantees still
+need an owner in the project's testing structure. Use the project's own
+conventions to identify that structure.
 
 ## Audit efficiency
 

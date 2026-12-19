@@ -13,6 +13,8 @@ Choose one primary area for each finding. Use additional labels when needed:
 - `OBSOLETE_CODE_OR_UNUSED_EXTENSION`
 - `REDUNDANT_TEST_COLLECTION_OR_EXECUTION`
 - `EQUIVALENT_TEST_ASSURANCE`
+- `CROSS_LAYER_TEST_REDUNDANCY`
+- `LEGACY_TESTING_ARCHITECTURE`
 - `NORMATIVE_OR_DOCUMENTATION_REDUNDANCY`
 - `ARCHITECTURAL_COMPLEXITY`
 - `DUPLICATED_SEMANTIC_AUTHORITY`
@@ -61,8 +63,10 @@ Every finding should contain:
 - proposed simplification and affected boundaries;
 - whether removal is possible, what code and tests would be removed together,
   and why consolidation or extraction is needed if removal is unsuitable;
-- explicit mapping of required guarantees to the mechanism that preserves
-  them;
+- for every recommendation, the surviving guarantee and its authoritative
+  test owner, any lost boundary coverage, and expected complexity and execution
+  time reduction. Name the surviving tests or record a gap. Mark estimates,
+  unknowns, and measures that do not apply explicitly;
 - recommendation classification and whether human approval is required;
 - before/after values when after-state evidence exists, or `NOT MEASURED` plus
   the exact post-remediation comparison procedure and verification evidence;
@@ -97,6 +101,12 @@ removal candidates before proposals to consolidate or extract components.
 Record reasons for changing the order, including critical defects, operational
 risk, dependencies, and gaps in evidence. For test removal, identify the
 surviving assertions and conditions that provide equivalent assurance.
+
+For cross-layer and legacy tests, record which layer or test owns each
+guarantee and which real boundaries still need verification. Classify each
+legacy test as a candidate for elimination, consolidation, conversion to a
+cheaper layer, or migration. Estimate maintenance effort and execution time
+separately using the baseline and account for surviving tests.
 
 ## Full report structure
 

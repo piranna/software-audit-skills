@@ -164,28 +164,40 @@ collapse unrelated dimensions into one complexity score.
 
 - [ ] Record test/validation commands, scope, environment, duration, failures,
       and relevant resource use.
-- [ ] Distinguish unique test functions, parameterized cases, collected cases,
-      and imported tests. Trace collection and execution separately.
-- [ ] Compare duplicate bodies and equivalent assertions in their actual
-      inputs, environments, and failure modes. Identify independently valuable
-      guarantees even when assertions match.
 - [ ] Distinguish code coverage from behavioral assurance. Check active
       coverage requirements and map guarantees to surviving validation before
       removing unnecessary implementations and their exclusive tests.
-- [ ] Inspect assertions and coverage of required invariants, negative cases,
-      failure paths, compatibility, and integration boundaries.
-- [ ] Determine whether suites repeat setup or equivalent assertions and
-      whether each test has a unique assurance purpose.
-- [ ] Check test discovery, fixtures, and CI commands for the same tests
-      collected or executed repeatedly. Record why each execution exists.
-- [ ] Compare assertions, inputs, environments, and failure modes before
-      declaring tests equivalent. Preserve distinct guarantees and integration
-      boundaries in any proposed removal.
-- [ ] Distinguish test overlap from defense in depth, independently valuable
-      integration evidence, and regression protection.
-- [ ] Identify expensive validation gates and their required risk purpose.
-- [ ] Propose removal, consolidation, caching, or parallelization only with an
-      explicit plan to retain assurance and reproducibly compare before/after.
+- [ ] Distinguish unique functions, parameterized cases, collected cases, and
+      imported tests. Trace discovery and CI execution for repeated runs.
+- [ ] Measure maintenance effort and execution cost separately. Record the
+      evidence and limits of estimates.
+
+### Cross-layer test redundancy
+
+- [ ] Compare guarantees across mocks, fixtures, fakes, and real components.
+      Inspect assertions, inputs, environments, and failure modes.
+- [ ] Identify integration scenarios repeating decision logic exhaustively
+      checked by deterministic unit tests. Verify the unit cases and identify
+      distinct real-boundary guarantees before recommending removal.
+- [ ] Prefer comprehensive inexpensive unit coverage and a minimal sufficient
+      set of real-boundary tests. Consider backend-parameterized contract tests
+      for substitutability and reduced duplication.
+- [ ] Check whether running the full matrix against real and simulated
+      components adds distinct assurance. Preserve independent regression and
+      integration guarantees even when assertions match.
+
+### Legacy testing architecture
+
+- [ ] Establish the project's testing structure from configuration, discovery,
+      documentation, and practice. Check for coexisting historical and
+      replacement approaches, including executable tests outside that structure
+      regardless of markers. Separate helpers, fixtures, and configuration.
+- [ ] For each legacy test, assess elimination, consolidation, conversion to a
+      cheaper layer, or migration. Remove superseded tests in the proposed plan
+      before migrating survivors.
+- [ ] For each recommendation, identify the surviving guarantee and its test
+      owner, any lost boundary coverage, and expected complexity and execution
+      time reductions. Define a comparable before/after verification procedure.
 
 ## 9. Agent context and retrieval
 
