@@ -43,6 +43,110 @@ or worktrees alone. Counts and size can locate review targets but cannot prove
 that material or structure is unnecessary. Require semantic evidence and a
 clear account of what remains guaranteed after the proposed simplification.
 
+## Investigation order
+
+Look for code and validation work that can be removed before investing in
+consolidation or new abstractions. Prefer this order of investigation.
+
+1. Completely unused or unreachable production code.
+2. Production code used exclusively by tests.
+3. Obsolete implementations, legacy paths, compatibility shims, and unused
+   extension points.
+4. Redundant test collection and repeated execution.
+5. Tests providing equivalent assurances.
+6. Duplicate or equivalent implementations.
+7. Incomplete, overlapping, or conflicting implementations of the same
+   responsibility.
+8. Unnecessary abstractions, indirection, and architectural complexity.
+9. Opportunities for extracting reusable components.
+
+Identify credible elimination candidates and their dependencies first. Then
+investigate the code and tests that remain necessary. Avoid consolidating
+implementations that can safely be removed altogether. Consider operational
+risk, dependencies, and available evidence when ordering work. Investigate a
+demonstrated critical defect promptly regardless of this preferred order.
+
+For repeated test collection, inspect discovery and execution commands to
+identify redundant runs. For tests with equivalent assurances, compare their
+assertions, inputs, environments, failure modes, and required coverage.
+Retain independently valuable integration and regression evidence. After
+assessing removal, compare remaining implementations and consider reuse only
+where it reduces the total work needed to understand and maintain the system.
+
+For remaining implementations, compare the responsibility, supported callers,
+active authority, and behavior. Identify obsolete or superseded paths, exact
+duplicates, incomplete implementations, and overlaps or conflicts. Check
+whether the whole path can be removed before proposing consolidation. Preserve
+distinct behavior and active compatibility obligations.
+
+## Production reachability
+
+Define the supported production environments and entry points before judging
+whether code is used. Identify consumers outside the repository and supported
+public interfaces as well as internal callers. Trace direct and indirect
+references through import and call graphs, including CLI entry points and
+command registries, dependency injection, callback registration, dynamic
+imports, reflection, plugins, decorators, and framework lifecycle hooks.
+Inspect configuration, generated registrations, scheduled jobs, and supported
+deployment variants where applicable.
+
+Trace production paths separately from test fixtures, test helpers, mocks, and
+test entry points. A test calling a production function demonstrates test use.
+It does not establish a production consumer. Follow registrations and dispatch
+to their callers and check whether apparently test-only code serves a public
+contract or an external consumer.
+
+Classify each candidate as production reachable, test only, unreachable, or
+unknown within the stated scope. Record the entry points, paths, references,
+configuration, and evidence supporting the classification. Static searches can
+miss dynamic or external consumers. Existing runtime evidence can demonstrate
+use, but absence in sampled traffic cannot establish nonuse. Where supported
+consumers or dynamic registration cannot be ruled out, retain the uncertainty
+and identify the evidence needed before removal.
+
+Start from supported entry points and follow calls and registrations to each
+candidate. Trace references back from the candidate as a cross-check. Inspect
+package exports and configuration for consumers that do not appear in the
+internal call graph. Where available, use existing coverage or usage records to
+confirm observed paths and record which environments they represent.
+
+For a removal recommendation, trace the candidate's dependencies and callers,
+active requirements, compatibility promises, and tests. Explain what can be
+removed together and what must remain. Check whether a test-only production
+path represents missing production integration or a required contract. State
+the validation needed to establish safe removal. The audit only recommends
+changes. Authorized remediation performs any deletion.
+
+Explicitly list production code whose only consumers are tests. Determine why
+the implementation exists and whether any active requirement still needs it.
+Identify its exclusive tests and shared tests. Recommend removing exclusive
+tests with an unnecessary implementation only when their required guarantees
+remain covered or no longer apply under active authority.
+
+## Test evidence and assurance
+
+Distinguish unique test functions, parameterized cases, collected cases, and
+imported tests. Trace discovery and execution to determine whether the same
+case runs more than once. Compare duplicate bodies and equivalent assertions
+against inputs, environments, setup, failure modes, and guarantees. Identical
+text can provide distinct assurance in different contexts.
+
+Code coverage shows execution of code. Behavioral assurance depends on the
+assertions and conditions that demonstrate required behavior. Removing an
+unnecessary implementation and its exclusive tests can reduce coverage counts
+without losing active guarantees. Check explicit coverage requirements and map
+each active guarantee to surviving validation before recommending removal.
+
+## Audit efficiency
+
+Reuse evidence when its revision, scope, configuration, and meaning match.
+Prefer deterministic inspection of entry points, references, registrations,
+and test discovery. Record findings once and reuse them across related candidates.
+Load only context needed for the question. Avoid expensive full-suite runs
+solely to investigate static elimination candidates. Use focused evidence when
+needed and reserve required validation for authorized remediation or the
+appropriate completion boundary.
+
 ## Read-only and approval boundary
 
 Do not edit files, delete tests, change branches or worktrees, alter settings,
@@ -75,10 +179,11 @@ permission to change policy.
    Separate direct measurements from proxies, estimates, and unknowns. Keep
    commands, inputs, environment/version details, raw output, repetition, and
    variance sufficient for another engineer to reproduce the result.
-3. Inventory the applicable complexity areas in the checklist. Trace each
-   candidate through its meaning, authority, users, consumers, and guarantees.
-   Cross-layer semantic consistency is not evidence that duplication is
-   required.
+3. Investigate elimination candidates in the preferred order and establish
+   production reachability. Record evidence and uncertainty for each candidate.
+   Then inventory the remaining applicable complexity areas in the checklist.
+   Trace each candidate through its meaning, authority, consumers, and
+   guarantees. Agreement across layers does not establish necessity.
 4. For each candidate, describe the simpler design or workflow, identify the
    guarantees and constraints it retains, and state what evidence supports
    that claim. If no safe simplification is established, report the uncertainty
@@ -129,11 +234,12 @@ measurements. Distinguish observed values from forecasts and estimates.
 
 Choose measures that fit the candidate, such as execution time, peak memory,
 CPU, storage, network requests, test duration, documents or context actually
-loaded, manual steps, approval wait time, active overlapping worktrees, or
-recovery steps. Do not invent a single complexity score when the dimensions
-have different meanings. If direct measurement is unavailable, state the
-limitation and use evidence-backed qualitative analysis without claiming a
-quantified improvement.
+loaded, manual steps, approval wait time, active overlapping worktrees, recovery
+steps, or net production and test code retained after removal. Pair code counts
+with reachability and guarantee evidence. Do not invent a single complexity
+score when the dimensions have different meanings. If direct measurement is
+unavailable, state the limitation and use evidence-backed qualitative analysis
+without claiming a quantified improvement.
 
 Evaluate the whole affected workflow. A local reduction that increases cost,
 weakens guarantees, shifts work to operators, or makes failures harder to

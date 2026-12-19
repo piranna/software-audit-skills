@@ -4,6 +4,60 @@ Use this as a coverage guard. Mark an item `N/A` with a brief reason. A count,
 file size, or consistent repetition can identify a candidate but cannot by
 itself establish accidental complexity.
 
+## Preferred investigation order
+
+Start with elimination candidates, then examine what remains necessary. Record
+any departure from this order due to operational risk, dependencies, or
+available evidence. Investigate a demonstrated critical defect promptly.
+
+1. Completely unused or unreachable production code.
+2. Production code used exclusively by tests.
+3. Obsolete implementations, legacy paths, compatibility shims, and unused
+   extension points.
+4. Redundant test collection and repeated execution.
+5. Tests providing equivalent assurances.
+6. Duplicate or equivalent implementations.
+7. Incomplete, overlapping, or conflicting implementations of the same
+   responsibility.
+8. Unnecessary abstractions, indirection, and architectural complexity.
+9. Opportunities for extracting reusable components.
+
+## Production reachability and removal evidence
+
+- [ ] Identify supported production entry points, deployment variants, public
+      interfaces, and external consumers within the audit scope.
+- [ ] Trace direct and indirect references using imports, call graphs, CLI
+      registries, configuration, and generated registrations where applicable.
+- [ ] Inspect dependency injection, callback registration, dynamic imports,
+      reflection, plugins, decorators, and framework lifecycle hooks.
+- [ ] Trace test callers separately, including fixtures, mocks, and test-only
+      helpers. Check for production integration that may be missing.
+- [ ] Classify each candidate as production reachable, test only, unreachable,
+      or unknown. Record the paths and evidence supporting the result.
+- [ ] Check supported compatibility contracts, scheduled jobs, and external
+      consumers before recommending removal. Record gaps in dynamic or external
+      reachability evidence.
+- [ ] Identify callers, dependencies, and tests that would be removed together.
+      Map active guarantees to surviving code and validation.
+- [ ] List production code consumed only by tests. Establish whether the
+      implementation is still required and identify its exclusive and shared
+      tests before recommending removal.
+- [ ] Specify how authorized remediation would verify removal and preserve
+      required behavior. Missing references or sampled traffic alone do not
+      prove nonuse.
+- [ ] Defer consolidation and extraction until credible removal candidates
+      have been assessed.
+
+## Evidence reuse and audit cost
+
+- [ ] Reuse existing evidence when revision, scope, configuration, and meaning
+      match. Record its source and avoid repeating the same investigation.
+- [ ] Prefer deterministic inspection of references, registrations, and test
+      discovery. Load only context relevant to the question.
+- [ ] Avoid full-suite runs solely to investigate static elimination candidates.
+      Use focused evidence where needed and record validation required after
+      authorized remediation.
+
 ## 1. Scope and snapshot
 
 - [ ] Record system/repository identity, revision, branch, and dirty state.
@@ -110,10 +164,23 @@ collapse unrelated dimensions into one complexity score.
 
 - [ ] Record test/validation commands, scope, environment, duration, failures,
       and relevant resource use.
+- [ ] Distinguish unique test functions, parameterized cases, collected cases,
+      and imported tests. Trace collection and execution separately.
+- [ ] Compare duplicate bodies and equivalent assertions in their actual
+      inputs, environments, and failure modes. Identify independently valuable
+      guarantees even when assertions match.
+- [ ] Distinguish code coverage from behavioral assurance. Check active
+      coverage requirements and map guarantees to surviving validation before
+      removing unnecessary implementations and their exclusive tests.
 - [ ] Inspect assertions and coverage of required invariants, negative cases,
       failure paths, compatibility, and integration boundaries.
 - [ ] Determine whether suites repeat setup or equivalent assertions and
       whether each test has a unique assurance purpose.
+- [ ] Check test discovery, fixtures, and CI commands for the same tests
+      collected or executed repeatedly. Record why each execution exists.
+- [ ] Compare assertions, inputs, environments, and failure modes before
+      declaring tests equivalent. Preserve distinct guarantees and integration
+      boundaries in any proposed removal.
 - [ ] Distinguish test overlap from defense in depth, independently valuable
       integration evidence, and regression protection.
 - [ ] Identify expensive validation gates and their required risk purpose.

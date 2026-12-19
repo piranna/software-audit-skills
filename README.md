@@ -23,8 +23,10 @@ Identifies avoidable complexity across specifications, architecture, state,
 operations, tests, agent context, governance, historical compatibility,
 development branches/worktrees, and runtime costs. It distinguishes essential
 from accidental complexity even when all layers agree, requires reproducible
-baselines and evidence-backed simplification recommendations, and separates
-behavior-preserving changes from changes requiring explicit normative approval.
+baselines and evidence-backed simplification recommendations. It prioritizes
+unused and test-only production code and redundant tests before consolidation
+or reuse. It separates behavior-preserving changes from changes requiring
+explicit normative approval.
 
 ## Installation
 

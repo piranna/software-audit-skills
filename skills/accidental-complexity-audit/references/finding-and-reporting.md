@@ -8,6 +8,11 @@ finding.
 
 Choose one primary area for each finding. Use additional labels when needed:
 
+- `UNREACHABLE_PRODUCTION_CODE`
+- `TEST_ONLY_PRODUCTION_CODE`
+- `OBSOLETE_CODE_OR_UNUSED_EXTENSION`
+- `REDUNDANT_TEST_COLLECTION_OR_EXECUTION`
+- `EQUIVALENT_TEST_ASSURANCE`
 - `NORMATIVE_OR_DOCUMENTATION_REDUNDANCY`
 - `ARCHITECTURAL_COMPLEXITY`
 - `DUPLICATED_SEMANTIC_AUTHORITY`
@@ -48,10 +53,14 @@ Every finding should contain:
 - confidence (`HIGH`, `MEDIUM`, or `LOW`);
 - observed facts with concrete file, function, test, workflow, or measurement
   evidence;
+- production and test consumers, reachability classification, supported
+  entry points, and any uncertainty about dynamic or external callers;
 - relevant active authority, essential constraint, or guarantee;
 - why the complexity appears accidental, including alternatives considered;
 - baseline measurement and reproduction details, if applicable;
 - proposed simplification and affected boundaries;
+- whether removal is possible, what code and tests would be removed together,
+  and why consolidation or extraction is needed if removal is unsuitable;
 - explicit mapping of required guarantees to the mechanism that preserves
   them;
 - recommendation classification and whether human approval is required;
@@ -66,12 +75,28 @@ When no after-state evidence exists because remediation has not been performed,
 mark the after-state `NOT MEASURED` and give the exact comparable measurement
 and verification procedure to use after authorized remediation.
 
+## Elimination inventory
+
+For each candidate, record a stable ID, production locations and consumers,
+associated exclusive and shared tests, required guarantees, and the proposed
+disposition. Include the evidence and verification procedure for removal.
+Estimate validation savings from the affected collected cases and executions
+using available timing evidence. Mark estimates and assumptions explicitly.
+Group related candidates and count shared code, tests, and repeated executions
+once. Separate observed baseline costs from projected savings.
+
 ## Priority
 
 Prioritize based on demonstrated user/system impact, guarantee exposure,
 confidence, dependencies, change risk, and recurring cost. Severity and
 current-path impact are separate dimensions. Do not prioritize by file size,
 line count, number of copies, or number of tests alone.
+
+Follow the preferred investigation order in the skill. Summarize credible
+removal candidates before proposals to consolidate or extract components.
+Record reasons for changing the order, including critical defects, operational
+risk, dependencies, and gaps in evidence. For test removal, identify the
+surviving assertions and conditions that provide equivalent assurance.
 
 ## Full report structure
 
@@ -81,15 +106,16 @@ A full audit should contain:
 2. Executive summary
 3. Active authority and essential constraints
 4. Baseline measurements, procedures, and limitations
-5. Complexity inventory by applicable area
-6. Findings summary
-7. Detailed findings with evidence and guarantee mapping
-8. Behavior-preserving simplifications
-9. Changes requiring explicit normative approval
-10. Before/after comparison and validation plan
-11. Open questions and bounded risks
-12. Prioritized remediation recommendations
-13. Evidence index and reproduction instructions
+5. Elimination candidates and production reachability evidence
+6. Complexity inventory by applicable area and remaining code
+7. Findings summary
+8. Detailed findings with evidence and guarantee mapping
+9. Behavior-preserving simplifications
+10. Changes requiring explicit normative approval
+11. Before/after comparison and validation plan
+12. Open questions and bounded risks
+13. Prioritized remediation recommendations
+14. Evidence index and reproduction instructions
 
 An abbreviated audit should retain the same distinctions and provide a
 reproducible scope and evidence index.
