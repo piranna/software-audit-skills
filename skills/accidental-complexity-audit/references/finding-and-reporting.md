@@ -63,10 +63,11 @@ Every finding should contain:
 - proposed simplification and affected boundaries;
 - whether removal is possible, what code and tests would be removed together,
   and why consolidation or extraction is needed if removal is unsuitable;
-- for every recommendation, the surviving guarantee and its authoritative
-  test owner, any lost boundary coverage, and expected complexity and execution
-  time reduction. Name the surviving tests or record a gap. Mark estimates,
-  unknowns, and measures that do not apply explicitly;
+- the mechanism preserving each required guarantee. For every recommendation,
+  identify the surviving guarantee and its authoritative test owner, any lost
+  boundary coverage, and expected complexity and execution time reduction.
+  Name the surviving tests or record a gap. Mark estimates, unknowns, and
+  measures that do not apply explicitly;
 - recommendation classification and whether human approval is required;
 - before/after values when after-state evidence exists, or `NOT MEASURED` plus
   the exact post-remediation comparison procedure and verification evidence;
@@ -107,6 +108,9 @@ guarantee and which real boundaries still need verification. Classify each
 legacy test as a candidate for elimination, consolidation, conversion to a
 cheaper layer, or migration. Estimate maintenance effort and execution time
 separately using the baseline and account for surviving tests.
+For validation changes, record the risk controlled by each affected gate and
+the assurance and isolation checks for caching, fixture reuse, consolidation,
+or parallelization.
 
 ## Full report structure
 

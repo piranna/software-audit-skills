@@ -168,14 +168,26 @@ collapse unrelated dimensions into one complexity score.
       coverage requirements and map guarantees to surviving validation before
       removing unnecessary implementations and their exclusive tests.
 - [ ] Distinguish unique functions, parameterized cases, collected cases, and
-      imported tests. Trace discovery and CI execution for repeated runs.
+      imported tests. Trace discovery, fixtures, and CI commands for repeated
+      runs and record why each execution exists.
+- [ ] Inspect repeated setup and expensive fixture creation. Assess whether
+      fixture reuse preserves isolation and independent assurance.
+- [ ] Check assertions for required invariants, negative cases, failure paths,
+      compatibility, and integration boundaries.
+- [ ] Identify expensive validation gates and the risk each gate controls.
+      Preserve required gates and their assurance in the proposed plan.
 - [ ] Measure maintenance effort and execution cost separately. Record the
       evidence and limits of estimates.
+- [ ] Consider removal, consolidation, caching, fixture reuse, and
+      parallelization. Specify isolation and assurance checks and comparable
+      before/after measurements for the proposed changes.
 
 ### Cross-layer test redundancy
 
 - [ ] Compare guarantees across mocks, fixtures, fakes, and real components.
-      Inspect assertions, inputs, environments, and failure modes.
+      Inspect assertions, inputs, environments, and failure modes. Identify
+      the independent purpose of repeated assertions and distinguish redundant
+      tests from intentional defense in depth.
 - [ ] Identify integration scenarios repeating decision logic exhaustively
       checked by deterministic unit tests. Verify the unit cases and identify
       distinct real-boundary guarantees before recommending removal.

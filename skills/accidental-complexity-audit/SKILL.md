@@ -125,9 +125,16 @@ remain covered or no longer apply under active authority.
 
 Distinguish unique test functions, parameterized cases, collected cases, and
 imported tests. Trace discovery and execution to determine whether the same
-case runs more than once. Compare duplicate bodies and equivalent assertions
-against inputs, environments, setup, failure modes, and guarantees. Identical
-text can provide distinct assurance in different contexts.
+case runs more than once and why each run exists. Inspect repeated setup and
+the cost of creating fixtures. Compare duplicate bodies and equivalent
+assertions against inputs, environments, setup, failure modes, and guarantees.
+Identify each assertion's independent purpose. Identical text can provide
+distinct assurance in different contexts.
+
+Check coverage of required invariants, negative cases, failure paths,
+compatibility, and integration boundaries. Distinguish redundant tests from
+intentional defense in depth and independent regression protection. For
+expensive validation gates, establish the risk each gate controls.
 
 Code coverage shows execution of code. Behavioral assurance depends on the
 assertions and conditions that demonstrate required behavior. Removing an
@@ -150,6 +157,9 @@ by backend when they reduce duplication and verify substitutability. Running
 the same exhaustive matrix against simulated and real components does not by
 itself establish proportionally greater assurance. Measure maintenance effort
 and execution cost separately, including the cost of the surviving tests.
+Consider caching, fixture reuse, consolidation, and parallelization where they
+preserve isolation and required assurance. Specify how to compare costs and
+verify guarantees before and after the proposed change.
 
 ### Legacy testing architecture
 
