@@ -1,0 +1,73 @@
+#!/bin/sh
+# Manual installer for the skills in this repository.
+#
+# Usage: scripts/install [--link] [--force] [--skill NAME]... DEST
+#
+#   DEST      Skills directory of your agent, e.g. ~/.claude/skills,
+#             ~/.agents/skills or <project>/.claude/skills.
+#   --link    Symlink instead of copying (updates follow `git pull`).
+#   --force   Replace skills that are already installed in DEST.
+#   --skill   Install only NAME (repeatable). Default: every skill.
+
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+mode=copy
+force=0
+selected=
+dest=
+
+while [ $# -gt 0 ]; do
+  case $1 in
+    --link) mode=link ;;
+    --force) force=1 ;;
+    --skill)
+      [ $# -ge 2 ] || { echo "error: --skill needs a name" >&2; exit 2; }
+      selected="$selected $2"
+      shift
+      ;;
+    -h|--help)
+      sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    -*) echo "error: unknown option $1" >&2; exit 2 ;;
+    *)
+      [ -z "$dest" ] || { echo "error: only one DEST allowed" >&2; exit 2; }
+      dest=$1
+      ;;
+  esac
+  shift
+done
+
+[ -n "$dest" ] || { echo "error: DEST is required (see --help)" >&2; exit 2; }
+
+if [ -z "$selected" ]; then
+  for dir in "$root"/skills/*/; do
+    selected="$selected $(basename "$dir")"
+  done
+fi
+
+mkdir -p "$dest"
+
+for name in $selected; do
+  src="$root/skills/$name"
+  target="$dest/$name"
+  if [ ! -f "$src/SKILL.md" ]; then
+    echo "error: unknown skill: $name" >&2
+    exit 1
+  fi
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    if [ "$force" -eq 1 ]; then
+      rm -rf -- "$target"
+    else
+      echo "skip: $target exists (use --force to replace)"
+      continue
+    fi
+  fi
+  if [ "$mode" = link ]; then
+    ln -s "$src" "$target"
+  else
+    cp -R "$src" "$target"
+  fi
+  echo "installed ($mode): $target"
+done

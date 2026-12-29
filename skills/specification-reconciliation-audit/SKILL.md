@@ -343,15 +343,11 @@ Check whether recovery:
 ## Findings and reporting
 
 Before classifying or reporting findings, read
-`references/finding-and-reporting.md`.
+`references/finding-and-reporting.md`. It defines the finding taxonomy,
+severity, current-path impact, required finding fields, and report structure.
 
-That reference defines:
-
-- finding taxonomy;
-- severity;
-- current-path impact;
-- required finding fields;
-- report structure.
+The report must preserve the distinction between evidence, interpretation,
+recommendation, unresolved policy, severity, and current-path impact.
 
 Severity and current-path impact are independent dimensions. A severe defect is
 not automatically blocking to the current delivery path, and bounded technical
@@ -392,13 +388,6 @@ State:
 - what remains blocked pending the decision.
 
 Do not decide policy on behalf of the human authority.
-
-## Output
-
-Use the report structures defined in `references/finding-and-reporting.md`.
-
-The report must preserve the distinction between evidence, interpretation,
-recommendation, unresolved policy, severity, and current-path impact.
 
 ## Validation budget
 
